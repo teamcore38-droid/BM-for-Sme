@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: bms_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bms
+      POSTGRES_PASSWORD: bms_password
+      POSTGRES_DB: bms_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - bms_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bms -d bms_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: bms_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://bms:bms_password@db:5432/bms_db?schema=public"
+      JWT_SECRET: "change_me_in_production"
+      JWT_EXPIRES_IN: "1d"
+      PORT: "4000"
+      CLIENT_ORIGIN: "http://localhost:5173"
+    ports:
+      - "4000:4000"
+    command: sh -c "npx prisma migrate deploy && npm run seed && npm start"
+
+volumes:
+  bms_pgdata:
