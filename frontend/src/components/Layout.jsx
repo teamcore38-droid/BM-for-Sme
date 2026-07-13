@@ -15,7 +15,7 @@ import {
 import { logout } from '../features/authSlice';
 
 const nav = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/inventory', label: 'Inventory', icon: Boxes },
   { to: '/suppliers', label: 'Suppliers', icon: Building2 },
   { to: '/customers', label: 'Customers', icon: Users },
@@ -25,7 +25,7 @@ const nav = [
 ];
 
 const titles = {
-  '/': 'Executive Dashboard',
+  '/dashboard': 'Executive Dashboard',
   '/inventory': 'Inventory Control',
   '/suppliers': 'Supplier Operations',
   '/customers': 'Customer Sales',

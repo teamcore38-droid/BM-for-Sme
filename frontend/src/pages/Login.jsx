@@ -11,7 +11,7 @@ export default function Login() {
   const { token, status, error } = useSelector((s) => s.auth);
   const [form, setForm] = useState({ email: '', password: '' });
 
-  useEffect(() => { if (token) navigate('/'); }, [token, navigate]);
+  useEffect(() => { if (token) navigate('/dashboard'); }, [token, navigate]);
 
   const submit = (e) => {
     e.preventDefault();

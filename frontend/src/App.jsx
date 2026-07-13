@@ -5,6 +5,7 @@ import Layout from './components/Layout';
 import { Toasts } from './components/ui';
 
 const Login = lazy(() => import('./pages/Login'));
+const Landing = lazy(() => import('./pages/Landing'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Inventory = lazy(() => import('./pages/Inventory'));
 const Suppliers = lazy(() => import('./pages/Suppliers'));
@@ -32,8 +33,9 @@ export default function App() {
     <>
       <Suspense fallback={<PageLoader />}>
         <Routes>
+          <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/" element={<Protected><Dashboard /></Protected>} />
+          <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
           <Route path="/inventory" element={<Protected><Inventory /></Protected>} />
           <Route path="/suppliers" element={<Protected><Suppliers /></Protected>} />
           <Route path="/customers" element={<Protected><Customers /></Protected>} />
