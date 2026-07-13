@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { CreditCard, Plus, Trash2 } from 'lucide-react';
 import api from '../api/client';
 import { addToast } from '../features/uiSlice';
-import { Card, Button, Input, Select, Textarea, Table, Badge, Modal, money, formatDate } from '../components/ui';
+import { Card, Button, Input, Select, Textarea, Table, Badge, Modal, ConfirmDialog, PageHeader, money, formatDate } from '../components/ui';
 
 const blank = { name: '', country: '', contactName: '', email: '', phone: '', address: '', creditLimit: '', balance: '' };
 const SO_STATUSES = ['QUOTATION', 'CONFIRMED', 'FULFILLED', 'CANCELLED'];
@@ -20,6 +21,9 @@ export default function Customers() {
   const [detail, setDetail] = useState(null);
   const [soOpen, setSoOpen] = useState(false);
   const [invOpen, setInvOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [paymentTarget, setPaymentTarget] = useState(null);
+  const [paymentAmount, setPaymentAmount] = useState('');
   const [form, setForm] = useState(blank);
   const [current, setCurrent] = useState(null);
   const [comm, setComm] = useState({ subject: '', note: '' });
@@ -41,9 +45,9 @@ export default function Customers() {
       dispatch(addToast('Customer saved')); setEditOpen(false); loadCustomers();
     } catch (err) { dispatch(addToast(err.response?.data?.message || 'Save failed', 'error')); }
   };
-  const remove = async (c) => {
-    if (!confirm(`Delete ${c.name}?`)) return;
-    try { await api.delete(`/customers/${c.id}`); dispatch(addToast('Customer deleted')); loadCustomers(); }
+  const remove = async () => {
+    if (!deleteTarget) return;
+    try { await api.delete(`/customers/${deleteTarget.id}`); dispatch(addToast('Customer deleted')); setDeleteTarget(null); loadCustomers(); }
     catch (err) { dispatch(addToast(err.response?.data?.message || 'Delete failed', 'error')); }
   };
   const viewDetail = (c) => api.get(`/customers/${c.id}`).then((r) => setDetail(r.data));
@@ -80,10 +84,21 @@ export default function Customers() {
       setInv({ customerId: '', amount: '', dueDate: '' }); loadInvoices(); }
     catch (err) { dispatch(addToast(err.response?.data?.message || 'Failed', 'error')); }
   };
-  const recordPayment = async (i) => {
-    const amount = prompt(`Payment amount for ${i.reference}? (Outstanding: ${money(i.amount - i.paidAmount)})`);
-    if (!amount) return;
-    try { await api.put(`/customers/invoices/${i.id}/payment`, { amount }); dispatch(addToast('Payment recorded')); loadInvoices(); }
+  const openPayment = (i) => {
+    setPaymentTarget(i);
+    setPaymentAmount('');
+  };
+
+  const recordPayment = async (e) => {
+    e.preventDefault();
+    if (!paymentTarget) return;
+    try {
+      await api.put(`/customers/invoices/${paymentTarget.id}/payment`, { amount: paymentAmount });
+      dispatch(addToast('Payment recorded'));
+      setPaymentTarget(null);
+      setPaymentAmount('');
+      loadInvoices();
+    }
     catch (err) { dispatch(addToast('Failed', 'error')); }
   };
 
@@ -96,7 +111,7 @@ export default function Customers() {
       <div className="flex gap-1 justify-end">
         <Button variant="ghost" onClick={() => viewDetail(r)}>View</Button>
         {canEdit && <Button variant="ghost" onClick={() => openEdit(r)}>Edit</Button>}
-        {canEdit && <Button variant="ghost" className="text-red-600" onClick={() => remove(r)}>Delete</Button>}
+        {canEdit && <Button variant="ghost" size="sm" icon={Trash2} className="text-red-600" onClick={() => setDeleteTarget(r)}>Delete</Button>}
       </div>
     ) },
   ];
@@ -120,20 +135,22 @@ export default function Customers() {
     { key: 'dueDate', label: 'Due', render: (r) => formatDate(r.dueDate) },
     { key: 'status', label: 'Status', render: (r) => <Badge>{r.status}</Badge> },
     { key: 'actions', label: '', render: (r) => canEdit && r.status !== 'PAID' && (
-      <Button variant="ghost" onClick={() => recordPayment(r)}>Record Payment</Button>
+      <Button variant="ghost" size="sm" icon={CreditCard} onClick={() => openPayment(r)}>Record Payment</Button>
     ) },
   ];
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-gray-800">Customer Management</h2>
-        <div className="flex gap-2">
-          {canEdit && tab === 'customers' && <Button onClick={openNew}>+ New Customer</Button>}
-          {tab === 'orders' && <Button onClick={() => setSoOpen(true)}>+ New Sales Order</Button>}
-          {canEdit && tab === 'invoices' && <Button onClick={() => setInvOpen(true)}>+ New Invoice</Button>}
-        </div>
-      </div>
+      <PageHeader
+        title="Customer Management"
+        action={(
+          <div className="flex gap-2">
+            {canEdit && tab === 'customers' && <Button onClick={openNew} icon={Plus}>New Customer</Button>}
+            {tab === 'orders' && <Button onClick={() => setSoOpen(true)} icon={Plus}>New Sales Order</Button>}
+            {canEdit && tab === 'invoices' && <Button onClick={() => setInvOpen(true)} icon={Plus}>New Invoice</Button>}
+          </div>
+        )}
+      />
 
       <div className="flex gap-2">
         <Button variant={tab === 'customers' ? 'primary' : 'secondary'} onClick={() => setTab('customers')}>Customers</Button>
@@ -191,7 +208,7 @@ export default function Customers() {
                 <div key={c.id} className="bg-gray-50 rounded-lg p-2 text-sm">
                   <div className="flex justify-between">
                     <span className="font-medium">{c.subject || 'Note'}</span>
-                    <span className="text-xs text-gray-400">{formatDate(c.createdAt)} · {c.user?.name}</span>
+                    <span className="text-xs text-gray-400">{formatDate(c.createdAt)} - {c.user?.name}</span>
                   </div>
                   <p className="text-gray-600">{c.note}</p>
                 </div>
@@ -199,7 +216,7 @@ export default function Customers() {
             </div>
             <form onSubmit={addComm} className="space-y-2 border-t pt-3">
               <Input placeholder="Subject" value={comm.subject} onChange={(e) => setComm({ ...comm, subject: e.target.value })} />
-              <Textarea placeholder="Add a note…" value={comm.note} onChange={(e) => setComm({ ...comm, note: e.target.value })} required />
+              <Textarea placeholder="Add a note..." value={comm.note} onChange={(e) => setComm({ ...comm, note: e.target.value })} required />
               <div className="text-right"><Button type="submit">Add Note</Button></div>
             </form>
           </div>
@@ -210,7 +227,7 @@ export default function Customers() {
       <Modal open={soOpen} onClose={() => setSoOpen(false)} title="New Sales Order" wide>
         <form onSubmit={saveSO} className="space-y-3">
           <Select label="Customer" value={so.customerId} onChange={(e) => setSo({ ...so, customerId: e.target.value })} required>
-            <option value="">— Select —</option>
+            <option value="">Select</option>
             {customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>
           <div className="space-y-2">
@@ -219,7 +236,7 @@ export default function Customers() {
               <div key={i} className="grid grid-cols-12 gap-2 items-end">
                 <div className="col-span-6">
                   <Select value={it.productId} onChange={(e) => setLine(i, 'productId', e.target.value)} required>
-                    <option value="">— Product —</option>
+                    <option value="">Product</option>
                     {products.map((p) => <option key={p.id} value={p.id}>{p.name} (stock {p.stockQty})</option>)}
                   </Select>
                 </div>
@@ -241,7 +258,7 @@ export default function Customers() {
       <Modal open={invOpen} onClose={() => setInvOpen(false)} title="New Invoice">
         <form onSubmit={saveInvoice} className="space-y-3">
           <Select label="Customer" value={inv.customerId} onChange={(e) => setInv({ ...inv, customerId: e.target.value })} required>
-            <option value="">— Select —</option>
+            <option value="">Select</option>
             {customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>
           <Input label="Amount" type="number" step="0.01" value={inv.amount} onChange={(e) => setInv({ ...inv, amount: e.target.value })} required />
@@ -252,6 +269,37 @@ export default function Customers() {
           </div>
         </form>
       </Modal>
+
+      <Modal open={!!paymentTarget} onClose={() => setPaymentTarget(null)} title={`Record Payment - ${paymentTarget?.reference}`}>
+        <form onSubmit={recordPayment} className="space-y-3">
+          <div className="rounded-lg border border-ink-200 bg-ink-50 p-3 text-sm text-ink-600">
+            Outstanding amount: <b className="text-ink-900">{money(Number(paymentTarget?.amount || 0) - Number(paymentTarget?.paidAmount || 0))}</b>
+          </div>
+          <Input
+            label="Payment Amount"
+            type="number"
+            step="0.01"
+            min="0"
+            value={paymentAmount}
+            onChange={(e) => setPaymentAmount(e.target.value)}
+            required
+          />
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="secondary" onClick={() => setPaymentTarget(null)}>Cancel</Button>
+            <Button type="submit" icon={CreditCard}>Record Payment</Button>
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title="Delete customer"
+        message={`Delete ${deleteTarget?.name}? This removes the customer profile and cannot be undone.`}
+        confirmLabel="Delete"
+        danger
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={remove}
+      />
     </div>
   );
 }

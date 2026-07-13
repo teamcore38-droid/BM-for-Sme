@@ -1,15 +1,25 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import Layout from './components/Layout';
 import { Toasts } from './components/ui';
-import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
-import Inventory from './pages/Inventory';
-import Suppliers from './pages/Suppliers';
-import Customers from './pages/Customers';
-import Transactions from './pages/Transactions';
-import Reports from './pages/Reports';
-import Users from './pages/Users';
+
+const Login = lazy(() => import('./pages/Login'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Inventory = lazy(() => import('./pages/Inventory'));
+const Suppliers = lazy(() => import('./pages/Suppliers'));
+const Customers = lazy(() => import('./pages/Customers'));
+const Transactions = lazy(() => import('./pages/Transactions'));
+const Reports = lazy(() => import('./pages/Reports'));
+const Users = lazy(() => import('./pages/Users'));
+
+function PageLoader() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-ink-50 text-sm font-medium text-ink-500">
+      Loading...
+    </div>
+  );
+}
 
 function Protected({ children }) {
   const token = useSelector((s) => s.auth.token);
@@ -20,17 +30,19 @@ function Protected({ children }) {
 export default function App() {
   return (
     <>
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/" element={<Protected><Dashboard /></Protected>} />
-        <Route path="/inventory" element={<Protected><Inventory /></Protected>} />
-        <Route path="/suppliers" element={<Protected><Suppliers /></Protected>} />
-        <Route path="/customers" element={<Protected><Customers /></Protected>} />
-        <Route path="/transactions" element={<Protected><Transactions /></Protected>} />
-        <Route path="/reports" element={<Protected><Reports /></Protected>} />
-        <Route path="/users" element={<Protected><Users /></Protected>} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/" element={<Protected><Dashboard /></Protected>} />
+          <Route path="/inventory" element={<Protected><Inventory /></Protected>} />
+          <Route path="/suppliers" element={<Protected><Suppliers /></Protected>} />
+          <Route path="/customers" element={<Protected><Customers /></Protected>} />
+          <Route path="/transactions" element={<Protected><Transactions /></Protected>} />
+          <Route path="/reports" element={<Protected><Reports /></Protected>} />
+          <Route path="/users" element={<Protected><Users /></Protected>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
       <Toasts />
     </>
   );

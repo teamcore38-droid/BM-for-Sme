@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { Download } from 'lucide-react';
 import api from '../api/client';
-import { Card, Button, Table, Badge, money } from '../components/ui';
+import { Card, Button, Table, Badge, PageHeader, money } from '../components/ui';
 
 function toCSV(rows, headers) {
   const head = headers.map((h) => h.label).join(',');
@@ -29,7 +30,9 @@ export default function Reports() {
 
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-bold text-gray-800">Reports &amp; Analytics</h2>
+      <PageHeader
+        title="Reports & Analytics"
+      />
 
       <div className="flex gap-2">
         <Button variant={tab === 'inventory' ? 'primary' : 'secondary'} onClick={() => setTab('inventory')}>Inventory Valuation</Button>
@@ -40,7 +43,7 @@ export default function Reports() {
       {tab === 'inventory' && inventory && (
         <Card
           title="Inventory Valuation Report"
-          action={<Button variant="secondary" onClick={() => downloadCSV('inventory-report.csv', inventory.rows,
+          action={<Button variant="secondary" icon={Download} onClick={() => downloadCSV('inventory-report.csv', inventory.rows,
             [{ key: 'sku', label: 'SKU' }, { key: 'name', label: 'Name' }, { key: 'category', label: 'Category' },
              { key: 'stockQty', label: 'Stock' }, { key: 'costPrice', label: 'Cost' }, { key: 'stockValue', label: 'Value' }, { key: 'status', label: 'Status' }])}>
             Export CSV
@@ -65,7 +68,7 @@ export default function Reports() {
       {tab === 'country' && (
         <Card
           title="Trade Volume by Country"
-          action={<Button variant="secondary" onClick={() => downloadCSV('trade-by-country.csv', country,
+          action={<Button variant="secondary" icon={Download} onClick={() => downloadCSV('trade-by-country.csv', country,
             [{ key: 'country', label: 'Country' }, { key: 'import', label: 'Imports' }, { key: 'export', label: 'Exports' }, { key: 'count', label: 'Transactions' }])}>
             Export CSV
           </Button>}
@@ -82,7 +85,7 @@ export default function Reports() {
       {tab === 'customers' && (
         <Card
           title="Customer Sales Report"
-          action={<Button variant="secondary" onClick={() => downloadCSV('customer-sales.csv', custSales,
+          action={<Button variant="secondary" icon={Download} onClick={() => downloadCSV('customer-sales.csv', custSales,
             [{ key: 'name', label: 'Customer' }, { key: 'country', label: 'Country' }, { key: 'orders', label: 'Orders' }, { key: 'totalSales', label: 'Total Sales' }, { key: 'outstanding', label: 'Outstanding' }])}>
             Export CSV
           </Button>}

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
+import { Plus, Trash2 } from 'lucide-react';
 import api from '../api/client';
 import { addToast } from '../features/uiSlice';
-import { Card, Button, Input, Select, Table, Badge, Modal } from '../components/ui';
+import { Card, Button, Input, Select, Table, Badge, Modal, ConfirmDialog, PageHeader } from '../components/ui';
 
 const blank = { name: '', email: '', password: '', role: 'STAFF' };
 const ROLES = ['ADMIN', 'MANAGER', 'STAFF'];
@@ -11,6 +12,7 @@ export default function Users() {
   const dispatch = useDispatch();
   const [users, setUsers] = useState([]);
   const [open, setOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [form, setForm] = useState(blank);
   const [current, setCurrent] = useState(null);
 
@@ -28,9 +30,9 @@ export default function Users() {
       dispatch(addToast('User saved')); setOpen(false); load();
     } catch (err) { dispatch(addToast(err.response?.data?.message || 'Failed', 'error')); }
   };
-  const remove = async (u) => {
-    if (!confirm(`Delete ${u.name}?`)) return;
-    try { await api.delete(`/auth/users/${u.id}`); dispatch(addToast('User deleted')); load(); }
+  const remove = async () => {
+    if (!deleteTarget) return;
+    try { await api.delete(`/auth/users/${deleteTarget.id}`); dispatch(addToast('User deleted')); setDeleteTarget(null); load(); }
     catch (err) { dispatch(addToast(err.response?.data?.message || 'Failed', 'error')); }
   };
   const toggleActive = async (u) => {
@@ -50,17 +52,17 @@ export default function Users() {
     { key: 'actions', label: '', render: (r) => (
       <div className="flex gap-1 justify-end">
         <Button variant="ghost" onClick={() => openEdit(r)}>Edit</Button>
-        <Button variant="ghost" className="text-red-600" onClick={() => remove(r)}>Delete</Button>
+        <Button variant="ghost" size="sm" icon={Trash2} className="text-red-600" onClick={() => setDeleteTarget(r)}>Delete</Button>
       </div>
     ) },
   ];
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-gray-800">User Management</h2>
-        <Button onClick={openNew}>+ New User</Button>
-      </div>
+      <PageHeader
+        title="User Management"
+        action={<Button onClick={openNew} icon={Plus}>New User</Button>}
+      />
       <Card><Table columns={cols} rows={users} /></Card>
 
       <Modal open={open} onClose={() => setOpen(false)} title={current ? 'Edit User' : 'New User'}>
@@ -79,6 +81,16 @@ export default function Users() {
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title="Delete user"
+        message={`Delete ${deleteTarget?.name}? This account will no longer be able to access the system.`}
+        confirmLabel="Delete"
+        danger
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={remove}
+      />
     </div>
   );
 }

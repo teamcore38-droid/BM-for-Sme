@@ -1,20 +1,43 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import {
+  BarChart3,
+  Boxes,
+  Building2,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  Plane,
+  Settings,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 import { logout } from '../features/authSlice';
 
 const nav = [
-  { to: '/', label: 'Dashboard', icon: '▦', end: true },
-  { to: '/inventory', label: 'Inventory', icon: '▣' },
-  { to: '/suppliers', label: 'Suppliers', icon: '⛟' },
-  { to: '/customers', label: 'Customers', icon: '☺' },
-  { to: '/transactions', label: 'Import / Export', icon: '✈' },
-  { to: '/reports', label: 'Reports', icon: '◑' },
-  { to: '/users', label: 'Users', icon: '⚙', roles: ['ADMIN'] },
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/inventory', label: 'Inventory', icon: Boxes },
+  { to: '/suppliers', label: 'Suppliers', icon: Building2 },
+  { to: '/customers', label: 'Customers', icon: Users },
+  { to: '/transactions', label: 'Import / Export', icon: Plane },
+  { to: '/reports', label: 'Reports', icon: BarChart3 },
+  { to: '/users', label: 'Users', icon: ShieldCheck, roles: ['ADMIN'] },
 ];
+
+const titles = {
+  '/': 'Executive Dashboard',
+  '/inventory': 'Inventory Control',
+  '/suppliers': 'Supplier Operations',
+  '/customers': 'Customer Sales',
+  '/transactions': 'Import / Export Desk',
+  '/reports': 'Reports & Analytics',
+  '/users': 'User Administration',
+};
 
 export default function Layout({ children }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const user = useSelector((s) => s.auth.user);
 
   const handleLogout = () => {
@@ -23,50 +46,101 @@ export default function Layout({ children }) {
   };
 
   const items = nav.filter((n) => !n.roles || n.roles.includes(user?.role));
+  const currentTitle = titles[location.pathname] || 'Business Management';
 
   return (
-    <div className="flex h-screen overflow-hidden">
-      <aside className="w-60 bg-gray-900 text-gray-300 flex flex-col shrink-0">
-        <div className="px-5 py-4 border-b border-gray-800">
-          <h1 className="text-white font-bold text-lg leading-tight">BMS</h1>
-          <p className="text-xs text-gray-500">Import-Export System</p>
+    <div className="flex min-h-screen bg-ink-50">
+      <aside className="hidden w-64 shrink-0 border-r border-ink-200 bg-ink-900 text-ink-200 lg:flex lg:flex-col">
+        <div className="border-b border-white/10 px-5 py-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-brand-700">
+              <FileText className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-base font-semibold text-white">BM for SME</h1>
+              <p className="text-xs text-ink-500">Trade operations suite</p>
+            </div>
+          </div>
         </div>
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          {items.map((n) => (
-            <NavLink
-              key={n.to}
-              to={n.to}
-              end={n.end}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition ${
-                  isActive ? 'bg-brand-500 text-white' : 'hover:bg-gray-800'
-                }`
-              }
-            >
-              <span className="w-5 text-center">{n.icon}</span>
-              {n.label}
-            </NavLink>
-          ))}
+
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+          {items.map((n) => {
+            const Icon = n.icon;
+            return (
+              <NavLink
+                key={n.to}
+                to={n.to}
+                end={n.end}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition ${
+                    isActive ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-300 hover:bg-white/10 hover:text-white'
+                  }`
+                }
+              >
+                <Icon className="h-4 w-4" />
+                {n.label}
+              </NavLink>
+            );
+          })}
         </nav>
-        <div className="px-4 py-3 border-t border-gray-800 text-xs text-gray-500">
-          v1.0 · Academic project
+
+        <div className="border-t border-white/10 p-4">
+          <div className="rounded-lg bg-white/5 p-3">
+            <p className="text-xs font-medium uppercase tracking-wide text-ink-500">Signed in</p>
+            <p className="mt-1 truncate text-sm font-semibold text-white">{user?.name}</p>
+            <p className="text-xs text-ink-400">{user?.role}</p>
+          </div>
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-6 shrink-0">
-          <div className="text-sm text-gray-500">Business Management &amp; Import-Export</div>
-          <div className="flex items-center gap-4">
-            <div className="text-right">
-              <p className="text-sm font-medium text-gray-800">{user?.name}</p>
-              <p className="text-xs text-gray-400">{user?.role}</p>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 border-b border-ink-200 bg-white/95 px-4 py-3 backdrop-blur lg:px-6">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">Business Management & Import-Export</p>
+              <h2 className="truncate text-lg font-semibold text-ink-900">{currentTitle}</h2>
             </div>
-            <button onClick={handleLogout} className="text-sm text-red-500 hover:text-red-700 font-medium">
-              Logout
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                className="hidden rounded-md p-2 text-ink-500 transition hover:bg-ink-100 hover:text-ink-900 sm:inline-flex"
+                aria-label="Settings"
+              >
+                <Settings className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-2 rounded-md border border-ink-200 bg-white px-3 py-2 text-sm font-medium text-ink-700 transition hover:bg-ink-50"
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </button>
+            </div>
           </div>
+          <nav className="mt-3 flex gap-2 overflow-x-auto pb-1 lg:hidden">
+            {items.map((n) => {
+              const Icon = n.icon;
+              return (
+                <NavLink
+                  key={n.to}
+                  to={n.to}
+                  end={n.end}
+                  className={({ isActive }) =>
+                    `inline-flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
+                      isActive ? 'bg-brand-600 text-white' : 'bg-ink-100 text-ink-700'
+                    }`
+                  }
+                >
+                  <Icon className="h-4 w-4" />
+                  {n.label}
+                </NavLink>
+              );
+            })}
+          </nav>
         </header>
-        <main className="flex-1 overflow-y-auto p-6">{children}</main>
+
+        <main className="flex-1 overflow-y-auto p-4 lg:p-6">{children}</main>
       </div>
     </div>
   );

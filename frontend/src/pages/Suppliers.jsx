@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { Plus, Trash2 } from 'lucide-react';
 import api from '../api/client';
 import { addToast } from '../features/uiSlice';
-import { Card, Button, Input, Select, Table, Badge, Modal, money, formatDate } from '../components/ui';
+import { Card, Button, Input, Select, Table, Badge, Modal, ConfirmDialog, PageHeader, money, formatDate } from '../components/ui';
 
 const blank = { name: '', country: '', contactName: '', email: '', phone: '', address: '', paymentTerms: '' };
 const PO_STATUSES = ['DRAFT', 'PENDING', 'APPROVED', 'RECEIVED', 'CANCELLED'];
@@ -18,6 +19,7 @@ export default function Suppliers() {
   const [editOpen, setEditOpen] = useState(false);
   const [detail, setDetail] = useState(null);
   const [poOpen, setPoOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [form, setForm] = useState(blank);
   const [current, setCurrent] = useState(null);
   const [po, setPo] = useState({ supplierId: '', expectedDate: '', items: [{ productId: '', quantity: 1, unitPrice: '' }] });
@@ -36,9 +38,9 @@ export default function Suppliers() {
       dispatch(addToast('Supplier saved')); setEditOpen(false); loadSuppliers();
     } catch (err) { dispatch(addToast(err.response?.data?.message || 'Save failed', 'error')); }
   };
-  const remove = async (s) => {
-    if (!confirm(`Delete ${s.name}?`)) return;
-    try { await api.delete(`/suppliers/${s.id}`); dispatch(addToast('Supplier deleted')); loadSuppliers(); }
+  const remove = async () => {
+    if (!deleteTarget) return;
+    try { await api.delete(`/suppliers/${deleteTarget.id}`); dispatch(addToast('Supplier deleted')); setDeleteTarget(null); loadSuppliers(); }
     catch (err) { dispatch(addToast(err.response?.data?.message || 'Delete failed', 'error')); }
   };
   const viewDetail = (s) => api.get(`/suppliers/${s.id}`).then((r) => setDetail(r.data));
@@ -75,7 +77,7 @@ export default function Suppliers() {
       <div className="flex gap-1 justify-end">
         <Button variant="ghost" onClick={() => viewDetail(r)}>View</Button>
         {canEdit && <Button variant="ghost" onClick={() => openEdit(r)}>Edit</Button>}
-        {canEdit && <Button variant="ghost" className="text-red-600" onClick={() => remove(r)}>Delete</Button>}
+        {canEdit && <Button variant="ghost" size="sm" icon={Trash2} className="text-red-600" onClick={() => setDeleteTarget(r)}>Delete</Button>}
       </div>
     ) },
   ];
@@ -95,13 +97,15 @@ export default function Suppliers() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-gray-800">Supplier Management</h2>
-        <div className="flex gap-2">
-          {canEdit && tab === 'suppliers' && <Button onClick={openNew}>+ New Supplier</Button>}
-          {canEdit && tab === 'orders' && <Button onClick={() => setPoOpen(true)}>+ New Purchase Order</Button>}
-        </div>
-      </div>
+      <PageHeader
+        title="Supplier Management"
+        action={(
+          <div className="flex gap-2">
+            {canEdit && tab === 'suppliers' && <Button onClick={openNew} icon={Plus}>New Supplier</Button>}
+            {canEdit && tab === 'orders' && <Button onClick={() => setPoOpen(true)} icon={Plus}>New Purchase Order</Button>}
+          </div>
+        )}
+      />
 
       <div className="flex gap-2">
         <Button variant={tab === 'suppliers' ? 'primary' : 'secondary'} onClick={() => setTab('suppliers')}>Suppliers</Button>
@@ -163,7 +167,7 @@ export default function Suppliers() {
         <form onSubmit={savePO} className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <Select label="Supplier" value={po.supplierId} onChange={(e) => setPo({ ...po, supplierId: e.target.value })} required>
-              <option value="">— Select —</option>
+              <option value="">Select</option>
               {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </Select>
             <Input label="Expected Date" type="date" value={po.expectedDate} onChange={(e) => setPo({ ...po, expectedDate: e.target.value })} />
@@ -174,7 +178,7 @@ export default function Suppliers() {
               <div key={i} className="grid grid-cols-12 gap-2 items-end">
                 <div className="col-span-6">
                   <Select value={it.productId} onChange={(e) => setLine(i, 'productId', e.target.value)} required>
-                    <option value="">— Product —</option>
+                    <option value="">Product</option>
                     {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </Select>
                 </div>
@@ -191,6 +195,16 @@ export default function Suppliers() {
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title="Delete supplier"
+        message={`Delete ${deleteTarget?.name}? This removes the supplier profile and cannot be undone.`}
+        confirmLabel="Delete"
+        danger
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={remove}
+      />
     </div>
   );
 }

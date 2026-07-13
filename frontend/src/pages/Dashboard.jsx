@@ -4,7 +4,7 @@ import {
   PieChart, Pie, Cell, Legend, CartesianGrid,
 } from 'recharts';
 import api from '../api/client';
-import { Card, Stat, Table, Badge, money } from '../components/ui';
+import { Card, Stat, Table, Badge, PageHeader, money } from '../components/ui';
 
 const COLORS = ['#4f46e5', '#06b6d4', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'];
 
@@ -19,12 +19,14 @@ export default function Dashboard() {
     api.get('/reports/monthly-trend').then((r) => setTrend(r.data));
   }, []);
 
-  if (!data) return <p className="text-gray-500">Loading dashboard…</p>;
+  if (!data) return <p className="text-ink-500">Loading dashboard...</p>;
   const k = data.kpis;
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-bold text-gray-800">Executive Dashboard</h2>
+      <PageHeader
+        title="Executive Dashboard"
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Stat label="Total Revenue" value={money(k.revenue)} sub="Confirmed sales orders" />
