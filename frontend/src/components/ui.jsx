@@ -29,6 +29,7 @@ export function Button({ children, variant = 'primary', size = 'md', icon: Icon,
     danger: 'bg-red-600 text-white shadow-sm hover:bg-red-700 focus:ring-red-200',
     ghost: 'bg-transparent text-ink-600 hover:bg-ink-100 focus:ring-ink-200',
     quiet: 'bg-ink-100 text-ink-700 hover:bg-ink-200 focus:ring-ink-200',
+    emerald: 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 focus:ring-emerald-200',
   };
   const sizes = {
     sm: 'h-8 px-2.5 text-xs',
@@ -40,7 +41,7 @@ export function Button({ children, variant = 'primary', size = 'md', icon: Icon,
     <button
       className={cx(
         'inline-flex items-center justify-center gap-2 rounded-md font-medium transition focus:outline-none focus:ring-4 disabled:pointer-events-none disabled:opacity-50',
-        styles[variant],
+        styles[variant] || styles.primary,
         sizes[size],
         className
       )}
@@ -105,7 +106,7 @@ const badgeColors = {
   APPROVED: 'bg-blue-50 text-blue-700 ring-blue-200',
   RECEIVED: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
   IN_TRANSIT: 'bg-cyan-50 text-cyan-700 ring-cyan-200',
-  AT_CUSTOMS: 'bg-amber-50 text-amber-700 ring-amber-200',
+  AT_CUSTOMS: 'bg-amber-50 text-amber-800 ring-amber-300 font-semibold',
   DELIVERED: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
   CANCELLED: 'bg-red-50 text-red-700 ring-red-200',
   QUOTATION: 'bg-ink-100 text-ink-700 ring-ink-200',
@@ -115,19 +116,22 @@ const badgeColors = {
   UNPAID: 'bg-red-50 text-red-700 ring-red-200',
   PARTIAL: 'bg-amber-50 text-amber-700 ring-amber-200',
   OVERDUE: 'bg-red-50 text-red-700 ring-red-200',
-  IMPORT: 'bg-sky-50 text-sky-700 ring-sky-200',
-  EXPORT: 'bg-violet-50 text-violet-700 ring-violet-200',
-  LOW: 'bg-red-50 text-red-700 ring-red-200',
+  IMPORT: 'bg-sky-50 text-sky-700 ring-sky-200 font-semibold',
+  EXPORT: 'bg-emerald-50 text-emerald-800 ring-emerald-300 font-semibold',
+  LOW: 'bg-red-50 text-red-700 ring-red-200 font-bold',
   OK: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
   ADMIN: 'bg-purple-50 text-purple-700 ring-purple-200',
   MANAGER: 'bg-blue-50 text-blue-700 ring-blue-200',
   STAFF: 'bg-ink-100 text-ink-700 ring-ink-200',
+  LKCMB: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
+  LKHRI: 'bg-amber-50 text-amber-700 ring-amber-200',
+  BIA: 'bg-cyan-50 text-cyan-700 ring-cyan-200',
 };
 
-export function Badge({ children }) {
+export function Badge({ children, className = '' }) {
   const color = badgeColors[children] || 'bg-ink-100 text-ink-700 ring-ink-200';
   return (
-    <span className={cx('inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset', color)}>
+    <span className={cx('inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset', color, className)}>
       {children}
     </span>
   );
@@ -260,7 +264,19 @@ function Toast({ toast, onDone }) {
   return <div className={cx(color, 'rounded-md px-4 py-2.5 text-sm text-white shadow-xl')}>{toast.message}</div>;
 }
 
+/** Formats a numeric value as Sri Lankan Rupees (Rs.) */
 export const money = (n) =>
+  'Rs. ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Formats a numeric value as USD ($) */
+export const moneyUSD = (n) =>
   '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export const formatDate = (d) => (d ? new Date(d).toLocaleDateString() : '-');
+/** Dual currency display (Rs. and approx USD) */
+export const moneyDual = (n, rate = 305) => {
+  const numVal = Number(n || 0);
+  const usd = numVal / rate;
+  return `Rs. ${numVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ($${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`;
+};
+
+export const formatDate = (d) => (d ? new Date(d).toLocaleDateString('en-GB') : '-');

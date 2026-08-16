@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Anchor,
   ArrowRight,
   BarChart3,
   Boxes,
@@ -14,6 +15,7 @@ import {
   PackageCheck,
   Plane,
   ShieldCheck,
+  Sparkles,
   Users,
 } from 'lucide-react';
 
@@ -28,48 +30,68 @@ const heroSlides = [
   {
     desktop: heroDesktop1,
     mobile: heroMobile1,
-    alt: 'Global maritime trade and container logistics terminal',
-    tagline: 'Global Trade & Cross-Border Logistics',
-    description: 'Streamline import-export declarations, international shipments, Incoterms, and customs clearance workflows in real time.',
+    alt: 'Colombo Port Container Terminal and Maritime Logistics',
+    tagline: 'Colombo Port & Cross-Border Logistics',
+    description: 'Streamline Ceylon commodity exports, container tracking, Incoterms, and Sri Lanka Customs CUSDEC clearance in real time.',
   },
   {
     desktop: heroDesktop2,
     mobile: heroMobile2,
-    alt: 'Modern automated SME warehouse and inventory fulfillment operations',
-    tagline: 'Real-Time Inventory & Supply Chain Control',
-    description: 'Automated low-stock threshold alerts, SKU catalogs, multi-movement stock auditing, and supplier order receiving.',
+    alt: 'Modern automated Ceylon commodity warehouse and processing facility',
+    tagline: 'Estate Harvest & Commodity Supply Chain Control',
+    description: 'Real-time inventory for Ceylon Tea, Pure Alba Cinnamon, Spices, Virgin Coconut Oil, and Sapphires with automated threshold alerts.',
   },
   {
     desktop: heroDesktop3,
     mobile: heroMobile3,
-    alt: 'Automated trade documentation and executive business analytics',
-    tagline: 'Automated Customs & Trade Documentation',
-    description: 'Instantly generate compliant Commercial Invoices, Packing Lists, Bills of Lading, Certificates of Origin, and Declarations.',
+    alt: 'Automated Sri Lankan trade documentation and ASYCUDA CUSDEC compliance',
+    tagline: 'Automated ASYCUDA & Trade Documentation',
+    description: 'Instantly generate compliant Commercial Invoices, Packing Lists, Bills of Lading, Certificates of Origin, and Sri Lanka Customs CUSDEC Declarations.',
   },
 ];
 
 const modules = [
-  { title: 'Inventory Control', text: 'Products, stock levels, reorder thresholds, valuation, and movement history.', icon: Boxes },
-  { title: 'Supplier Operations', text: 'Supplier profiles, purchase orders, receiving, payment terms, and delivery metrics.', icon: Building2 },
-  { title: 'Customer Sales', text: 'Customer records, sales orders, invoices, payment status, and communication notes.', icon: Users },
-  { title: 'Trade Desk', text: 'Import and export records with HS codes, Incoterms, carriers, and shipment status.', icon: Plane },
-  { title: 'Trade Documents', text: 'Commercial invoices, packing lists, bills of lading, origin certificates, and declarations.', icon: FileCheck2 },
-  { title: 'Analytics', text: 'Dashboard KPIs, country trade reports, inventory valuation, and customer sales exports.', icon: BarChart3 },
+  { title: 'Commodity Inventory Control', text: 'Ceylon tea grades, pure cinnamon quills, organic spices, coconut coir, gems, and processing equipment with threshold monitoring.', icon: Boxes },
+  { title: 'Estate & Supplier Operations', text: 'Nuwara Eliya estates, Matale spice growers, coconut mills, purchase orders, receiving stock sync, and delivery metrics.', icon: Building2 },
+  { title: 'Global Customer Invoicing', text: 'Overseas commodity buyers in UK, USA, UAE, and Japan with credit limits, sales order fulfillment, and payment tracking.', icon: Users },
+  { title: 'Cross-Border Trade Desk', text: 'Import and export consignments via Colombo Port (LKCMB), Hambantota (LKHRI), and BIA Air Cargo with HS codes and Incoterms.', icon: Anchor },
+  { title: 'CUSDEC & Trade Documents', text: 'Automated PDF generation for Sri Lanka Customs CUSDEC (Form A), Commercial Invoices, Packing Lists, Bills of Lading, and Origin Certificates.', icon: FileCheck2 },
+  { title: 'Trade Analytics & CSV Reports', text: 'Bilateral trade volume by country, commodity stock valuation, buyer sales, and export-ready CSV reports for statutory tax audits.', icon: BarChart3 },
+];
+
+const commodities = [
+  { name: 'Ceylon Black & White Tea', hs: 'HS 0902.40 / 0902.10', desc: 'Single-origin high grown FBOPF & hand-plucked silver tips.' },
+  { name: 'Pure Ceylon Alba Cinnamon & Spices', hs: 'HS 0906.11 / 0908.31', desc: 'Pencil-thin Alba quills, green cardamom, and high-piperine black pepper.' },
+  { name: 'Organic Virgin Coconut Oil & Coir', hs: 'HS 1513.11 / 5305.00', desc: 'Cold-pressed extra virgin coconut oil and washed horticultural coco peat.' },
+  { name: 'Certified Ceylon Blue Sapphires', hs: 'HS 7103.91', desc: 'Unheated royal blue natural gemstones certified by National Gem Authority.' },
+  { name: 'Ethical Sri Lankan Apparel', hs: 'HS 6105.10', desc: 'GOTS certified organic cotton garments and export textile batches.' },
+  { name: 'Ribbed Smoked Sheet Natural Rubber', hs: 'HS 4001.21', desc: 'Premium RSS-1 cured crepe rubber from Kegalle plantations.' },
 ];
 
 const workflow = [
-  { title: 'Set up records', text: 'Create products, suppliers, customers, categories, and access roles.' },
-  { title: 'Run daily operations', text: 'Issue purchase orders, sales orders, invoices, and stock adjustments.' },
-  { title: 'Track shipments', text: 'Record imports and exports with customs fields and live status changes.' },
-  { title: 'Generate evidence', text: 'Create trade PDFs and export reports for management and documentation.' },
+  { title: '1. Catalog Commodities & Partners', text: 'Define tea grades, spice bundles, estates, global buyers, and user permissions.' },
+  { title: '2. Manage Orders & Processing', text: 'Issue estate purchase orders, fulfill export sales orders, and auto-sync warehouse stock.' },
+  { title: '3. File Consignments & Clearances', text: 'Record consignments with Colombo Port terminals (LKCMB), HS tariff codes, and Incoterms.' },
+  { title: '4. 1-Click CUSDEC Trade PDFs', text: 'Compile certified Sri Lanka Customs CUSDEC declarations, bills of lading, and origin certificates.' },
 ];
 
 const proof = [
-  { value: '6', label: 'Core modules', icon: PackageCheck },
-  { value: '5', label: 'Trade PDFs', icon: FileCheck2 },
-  { value: '3', label: 'User roles', icon: ShieldCheck },
-  { value: 'CSV', label: 'Report exports', icon: BarChart3 },
+  { value: '6', label: 'Core Trade Modules', icon: PackageCheck },
+  { value: '5', label: 'Certified Trade PDFs', icon: FileCheck2 },
+  { value: 'LKR / USD', label: 'Dual Currency Engine', icon: Globe2 },
+  { value: 'LKCMB', label: 'Colombo Port Presets', icon: Anchor },
 ];
+
+function NavAnchor({ href, children }) {
+  return (
+    <a
+      href={href}
+      className="rounded-full px-3 py-1.5 text-xs font-semibold text-white/80 transition duration-200 hover:bg-white/20 hover:text-white"
+    >
+      {children}
+    </a>
+  );
+}
 
 export default function Landing() {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -88,22 +110,23 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-white text-ink-900">
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-ink-900/75 shadow-lg shadow-ink-950/10 backdrop-blur-xl">
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-ink-900/80 shadow-lg shadow-ink-950/10 backdrop-blur-xl">
         <div className="mx-auto flex min-h-[68px] max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-brand-700 shadow-sm">
-              <FileCheck2 className="h-5 w-5" />
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600 text-white shadow-sm font-bold">
+              <Anchor className="h-5 w-5" />
             </span>
             <span>
               <span className="block text-sm font-semibold text-white">BM for SME</span>
-              <span className="block text-xs text-ink-200">Trade operations suite</span>
+              <span className="block text-xs text-emerald-400">Sri Lanka Trade Suite</span>
             </span>
           </Link>
 
           <nav className="hidden items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2 py-1.5 text-sm font-semibold text-white shadow-inner shadow-white/5 ring-1 ring-black/10 backdrop-blur-md md:flex">
-            <NavAnchor href="#modules">Modules</NavAnchor>
-            <NavAnchor href="#workflow">Workflow</NavAnchor>
-            <NavAnchor href="#security">Security</NavAnchor>
+            <NavAnchor href="#commodities">Commodities</NavAnchor>
+            <NavAnchor href="#modules">Trade Modules</NavAnchor>
+            <NavAnchor href="#workflow">Customs Workflow</NavAnchor>
+            <NavAnchor href="#compliance">EDB Compliance</NavAnchor>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -115,21 +138,21 @@ export default function Landing() {
             </Link>
             <Link
               to="/dashboard"
-              className="hidden rounded-md bg-white px-3.5 py-2 text-sm font-semibold text-ink-900 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-ink-100 sm:inline-flex"
+              className="hidden rounded-md bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-500 sm:inline-flex"
             >
-              Open App
+              Open Dashboard
             </Link>
           </div>
         </div>
       </header>
 
       <main>
+        {/* Hero Section */}
         <section
           className="relative overflow-hidden bg-ink-900"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          {/* Background Carousel Slides */}
           <div className="absolute inset-0">
             {heroSlides.map((slide, index) => {
               const isActive = index === currentSlide;
@@ -148,261 +171,209 @@ export default function Landing() {
                       className="h-full w-full object-cover object-center"
                     />
                   </picture>
+                  <div className="absolute inset-0 bg-gradient-to-r from-ink-950/90 via-ink-950/70 to-emerald-950/40" />
                 </div>
               );
             })}
           </div>
 
-          {/* Gradients and Overlays for Text Legibility */}
-          <div className="absolute inset-0 bg-ink-900/35" />
-          <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(15,23,42,0.96)_0%,rgba(15,23,42,0.85)_42%,rgba(15,23,42,0.38)_75%,rgba(15,23,42,0.20)_100%)] md:block" />
-          <div className="absolute inset-0 block bg-[linear-gradient(180deg,rgba(15,23,42,0.88)_0%,rgba(15,23,42,0.92)_65%,rgba(15,23,42,0.98)_100%)] md:hidden" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 pb-20 pt-36 sm:px-6 sm:pb-28 sm:pt-44 lg:px-8">
+            <div className="max-w-3xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-900/40 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-300 backdrop-blur-md">
+                <Sparkles className="h-3.5 w-3.5" /> Sri Lanka SME Trade & Export Operations
+              </span>
 
-          {/* Hero Content */}
-          <div className="relative z-10 mx-auto flex min-h-[82vh] max-w-7xl flex-col justify-center px-4 pb-24 pt-28 sm:px-6 lg:px-8">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-200/40 bg-white/10 px-3.5 py-2 text-xs font-semibold uppercase text-cyan-100 shadow-sm backdrop-blur-md">
-                <Globe2 className="h-3.5 w-3.5 text-cyan-300" />
-                {heroSlides[currentSlide].tagline}
-              </div>
-              <h1 className="mt-6 max-w-xl text-5xl font-semibold leading-[1.04] text-white sm:text-6xl lg:text-7xl">
-                BM for SME
+              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-tight">
+                Designed for Sri Lankan SMEs, Ceylon Commodities & Global Trade
               </h1>
-              <p className="mt-5 max-w-xl text-base leading-7 text-ink-100 sm:text-lg sm:leading-8">
-                {heroSlides[currentSlide].description}
+
+              <p className="mt-4 text-base leading-relaxed text-slate-200 sm:text-lg">
+                Unify Ceylon tea, cinnamon, spice, and coconut inventories with automated Sri Lanka Customs ASYCUDA CUSDEC declarations, Colombo Port (LKCMB) container logistics, and Department of Commerce origin certificates.
               </p>
 
-              <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   to="/login"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-brand-600 px-5 text-sm font-semibold text-white shadow-xl shadow-brand-950/30 transition duration-200 hover:-translate-y-0.5 hover:bg-brand-700"
+                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-lg transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-500"
                 >
-                  Sign in to system
-                  <ArrowRight className="h-4 w-4" />
+                  Launch Trade Desk <ArrowRight className="h-4 w-4" />
                 </Link>
                 <a
-                  href="#modules"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-white/30 bg-white/5 px-5 text-sm font-semibold text-white backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:bg-white/10"
+                  href="#commodities"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:bg-white/20"
                 >
-                  Explore modules
-                  <ChevronRight className="h-4 w-4" />
+                  Explore Commodities
                 </a>
               </div>
 
-              {/* Carousel Navigation & Indicators */}
+              {/* Carousel Controls */}
               <div className="mt-10 flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={prevSlide}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20"
+                  aria-label="Previous slide"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
                 <div className="flex items-center gap-2">
-                  {heroSlides.map((_, idx) => (
+                  {heroSlides.map((_, i) => (
                     <button
-                      key={idx}
-                      onClick={() => setCurrentSlide(idx)}
-                      aria-label={`Go to slide ${idx + 1}`}
-                      className={`h-2.5 rounded-full transition-all duration-300 ${
-                        idx === currentSlide ? 'w-8 bg-cyan-400' : 'w-2.5 bg-white/40 hover:bg-white/70'
+                      key={i}
+                      onClick={() => setCurrentSlide(i)}
+                      className={`h-2 rounded-full transition-all duration-300 ${
+                        i === currentSlide ? 'w-8 bg-emerald-400' : 'w-2 bg-white/30'
                       }`}
+                      aria-label={`Go to slide ${i + 1}`}
                     />
                   ))}
                 </div>
-
-                <div className="flex items-center gap-1.5 pl-2">
-                  <button
-                    onClick={prevSlide}
-                    aria-label="Previous slide"
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/25"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-                  <button
-                    onClick={nextSlide}
-                    aria-label="Next slide"
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/25"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                </div>
-
-                <span className="text-xs font-semibold tracking-wider text-cyan-200/80">
-                  0{currentSlide + 1} / 0{heroSlides.length}
+                <button
+                  type="button"
+                  onClick={nextSlide}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20"
+                  aria-label="Next slide"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+                <span className="text-xs text-slate-300 ml-2">
+                  {heroSlides[currentSlide].tagline}
                 </span>
               </div>
             </div>
           </div>
-
-          {/* Proof Cards Floating Bar */}
-          <div className="relative z-20 mx-auto -mt-10 max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-            <div className="grid overflow-hidden rounded-lg border border-ink-200 bg-white shadow-2xl shadow-ink-950/20 sm:grid-cols-2 lg:grid-cols-4">
-              {proof.map((item) => (
-                <ProofCard key={item.label} {...item} />
-              ))}
-            </div>
-          </div>
         </section>
 
-        <section id="modules" className="bg-ink-50 px-4 pb-16 pt-14 sm:px-6 sm:pt-16 lg:px-8">
-          <div className="mx-auto max-w-7xl">
-            <SectionHeading
-              eyebrow="Core modules"
-              title="Built for the real sequence of SME trade operations"
-              text="Each module supports a practical operating area, from product catalog setup to shipment records and management reporting."
-            />
-
-            <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {modules.map((item) => {
-                const Icon = item.icon;
+        {/* Proof Bar */}
+        <section className="border-b border-ink-200 bg-ink-50 py-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+              {proof.map((p, i) => {
+                const Icon = p.icon;
                 return (
-                  <article
-                    key={item.title}
-                  className="group rounded-lg border border-ink-200 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-xl hover:shadow-ink-200/60"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-50 text-brand-700 ring-1 ring-brand-100">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <ChevronRight className="h-5 w-5 text-ink-300 transition group-hover:translate-x-1 group-hover:text-brand-600" />
+                  <div key={i} className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+                      <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="mt-5 text-base font-semibold text-ink-900">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-ink-600">{item.text}</p>
-                  </article>
+                    <div>
+                      <p className="text-lg font-bold text-ink-900">{p.value}</p>
+                      <p className="text-xs font-medium text-ink-500">{p.label}</p>
+                    </div>
+                  </div>
                 );
               })}
             </div>
           </div>
         </section>
 
-        <section id="workflow" className="px-4 py-16 sm:px-6 lg:px-8">
-          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:items-start">
-            <div>
-              <SectionHeading
-                eyebrow="Operating flow"
-                title="From catalog setup to shipment reports"
-                text="The workflow keeps inventory, orders, trade records, documents, and reporting connected instead of scattered across spreadsheets."
-              />
-              <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                <MiniMetric label="Stock visibility" value="Real time" />
-                <MiniMetric label="Document output" value="PDF" />
-              </div>
+        {/* Sri Lankan Commodities Section */}
+        <section id="commodities" className="py-16 sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">Flagship Export Sectors</span>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-ink-900">Sri Lankan Commodity Catalog & Classifications</h2>
+              <p className="mt-3 text-sm text-ink-600">
+                Pre-configured with official Sri Lanka Customs 8-digit HS codes, standard export packaging units, and estate grading standards.
+              </p>
             </div>
 
-            <div className="rounded-lg border border-ink-200 bg-white p-2 shadow-xl shadow-ink-100">
-              <ol className="divide-y divide-ink-100">
-                {workflow.map((item, index) => (
-                  <li key={item.title} className="grid gap-4 p-5 sm:grid-cols-[3rem_1fr]">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink-900 text-sm font-semibold text-white">
-                      {index + 1}
+            <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {commodities.map((c, i) => (
+                <div key={i} className="rounded-xl border border-ink-200 bg-white p-6 shadow-sm hover:border-emerald-500/50 hover:shadow-md transition">
+                  <div className="flex items-center justify-between">
+                    <span className="rounded bg-emerald-50 px-2 py-1 font-mono text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">
+                      {c.hs}
                     </span>
-                    <span>
-                      <span className="block text-base font-semibold text-ink-900">{item.title}</span>
-                      <span className="mt-1 block text-sm leading-6 text-ink-600">{item.text}</span>
-                    </span>
-                  </li>
-                ))}
-              </ol>
+                    <span className="text-[11px] text-ink-400 font-medium">Produce of Sri Lanka</span>
+                  </div>
+                  <h3 className="mt-4 text-base font-bold text-ink-900">{c.name}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-ink-600">{c.desc}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
-        <section id="security" className="bg-ink-900 px-4 py-16 text-white sm:px-6 lg:px-8">
-          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.85fr_1.15fr]">
-            <div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white text-brand-700 shadow-sm">
-                <ShieldCheck className="h-6 w-6" />
-              </div>
-              <p className="mt-6 text-sm font-semibold uppercase text-cyan-300">Production foundation</p>
-              <h2 className="mt-3 max-w-lg text-3xl font-semibold leading-tight text-white sm:text-4xl">
-                Secure access, structured data, and generated evidence.
-              </h2>
+        {/* Modules Section */}
+        <section id="modules" className="bg-ink-50 py-16 sm:py-24 border-y border-ink-200">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">Full-Stack Architecture</span>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-ink-900">Integrated Modules for Trade Operations</h2>
+              <p className="mt-3 text-sm text-ink-600">
+                A single unified platform eliminating fragmented spreadsheets, customs delays, and manual documentation errors.
+              </p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <SecurityItem title="Role-based access" text="Administrator, Manager, and Staff permissions are enforced through JWT and RBAC." />
-              <SecurityItem title="Relational data model" text="PostgreSQL and Prisma structure records across users, stock, invoices, and transactions." />
-              <SecurityItem title="Document generation" text="Trade documents are generated as backend PDF artifacts and stored for download." />
-              <SecurityItem title="Reporting exports" text="Operational reports can be exported for review, submissions, and management decisions." />
+            <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {modules.map((m, i) => {
+                const Icon = m.icon;
+                return (
+                  <div key={i} className="rounded-xl border border-ink-200 bg-white p-6 shadow-sm">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-900 text-emerald-400">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <h3 className="mt-4 text-base font-bold text-ink-900">{m.title}</h3>
+                    <p className="mt-2 text-xs leading-relaxed text-ink-600">{m.text}</p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        <section className="px-4 py-12 sm:px-6 lg:px-8">
-          <div className="mx-auto grid max-w-7xl gap-6 rounded-lg border border-ink-200 bg-ink-50 p-6 shadow-sm md:grid-cols-[1fr_auto] md:items-center">
-            <div>
-              <p className="text-sm font-semibold uppercase text-brand-700">Ready to operate</p>
-              <h2 className="mt-2 text-2xl font-semibold text-ink-900">Open the system and continue with your dashboard.</h2>
+        {/* Workflow Section */}
+        <section id="workflow" className="py-16 sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">End-to-End Execution</span>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-ink-900">How Sri Lankan SMEs Execute Trade Operations</h2>
             </div>
-            <Link
-              to="/login"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-ink-900 px-5 text-sm font-semibold text-white transition hover:bg-ink-700"
-            >
-              Sign in
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+
+            <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {workflow.map((w, i) => (
+                <div key={i} className="relative rounded-xl border border-ink-200 bg-white p-5 shadow-sm">
+                  <h3 className="text-sm font-bold text-ink-900">{w.title}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-ink-600">{w.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Compliance Banner */}
+        <section id="compliance" className="bg-slate-950 py-16 text-white border-t border-slate-800">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+              <div className="max-w-2xl">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                  <ShieldCheck className="h-4 w-4" /> Regulatory & Customs Ready
+                </span>
+                <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
+                  Built to meet Sri Lanka Customs, EDB & Chamber of Commerce Standards
+                </h2>
+                <p className="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Generates ready-to-print Commercial Invoices, Packing Lists, Bills of Lading, Origin Certificates, and CUSDEC Form A declarations with full statutory levy breakdowns (CID, PAL, CESS, VAT, SSCL).
+                </p>
+              </div>
+              <div className="shrink-0">
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-6 py-3.5 text-sm font-bold text-white shadow-xl transition duration-200 hover:bg-emerald-500"
+                >
+                  Access System <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-ink-200 px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 text-sm text-ink-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>BM for SME - Business Management & Import-Export System</p>
-          <div className="flex items-center gap-2">
-            <Landmark className="h-4 w-4" />
-            Browser-accessible operations workspace
-          </div>
+      <footer className="border-t border-ink-200 bg-white py-8 text-center text-xs text-ink-500">
+        <div className="mx-auto max-w-7xl px-4">
+          <p>© 2026 BM for SME – Sri Lanka Business Management & Import-Export System. Faculty of Computing, BIET Campus.</p>
         </div>
       </footer>
     </div>
-  );
-}
-
-function NavAnchor({ href, children }) {
-  return (
-    <a href={href} className="rounded-full px-4 py-2 transition hover:bg-white/10 hover:text-white">
-      {children}
-    </a>
-  );
-}
-
-function SectionHeading({ eyebrow, title, text }) {
-  return (
-    <div className="max-w-3xl">
-      <p className="text-sm font-semibold uppercase text-brand-700">{eyebrow}</p>
-      <h2 className="mt-3 text-3xl font-semibold leading-tight text-ink-900 sm:text-4xl">{title}</h2>
-      {text && <p className="mt-4 text-sm leading-6 text-ink-600">{text}</p>}
-    </div>
-  );
-}
-
-function ProofCard({ value, label, icon: Icon }) {
-  return (
-    <div className="border-b border-ink-200 p-5 last:border-b-0 sm:border-r sm:last:border-r-0 lg:border-b-0">
-      <div className="flex items-center gap-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-          <Icon className="h-5 w-5" />
-        </div>
-        <div>
-          <p className="text-2xl font-semibold leading-none text-ink-900">{value}</p>
-          <p className="mt-1 text-sm font-medium text-ink-500">{label}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function MiniMetric({ label, value }) {
-  return (
-    <div className="rounded-lg border border-ink-200 bg-ink-50 p-4">
-      <p className="text-sm text-ink-500">{label}</p>
-      <p className="mt-1 text-lg font-semibold text-ink-900">{value}</p>
-    </div>
-  );
-}
-
-function SecurityItem({ title, text }) {
-  return (
-    <article className="rounded-lg border border-white/10 bg-white/5 p-5 shadow-sm">
-      <div className="flex items-center gap-3">
-        <CheckCircle2 className="h-5 w-5 text-cyan-300" />
-        <h3 className="font-semibold">{title}</h3>
-      </div>
-      <p className="mt-3 text-sm leading-6 text-ink-300">{text}</p>
-    </article>
   );
 }

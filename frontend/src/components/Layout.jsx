@@ -1,10 +1,12 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
+  Anchor,
   BarChart3,
   Boxes,
   Building2,
   FileText,
+  Globe2,
   LayoutDashboard,
   LogOut,
   Plane,
@@ -16,22 +18,22 @@ import { logout } from '../features/authSlice';
 
 const nav = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/inventory', label: 'Inventory', icon: Boxes },
-  { to: '/suppliers', label: 'Suppliers', icon: Building2 },
-  { to: '/customers', label: 'Customers', icon: Users },
-  { to: '/transactions', label: 'Import / Export', icon: Plane },
-  { to: '/reports', label: 'Reports', icon: BarChart3 },
-  { to: '/users', label: 'Users', icon: ShieldCheck, roles: ['ADMIN'] },
+  { to: '/inventory', label: 'Commodity Inventory', icon: Boxes },
+  { to: '/suppliers', label: 'Suppliers & Estates', icon: Building2 },
+  { to: '/customers', label: 'Customers & Buyers', icon: Users },
+  { to: '/transactions', label: 'Trade Desk & CUSDEC', icon: Anchor },
+  { to: '/reports', label: 'Reports & Analytics', icon: BarChart3 },
+  { to: '/users', label: 'User Administration', icon: ShieldCheck, roles: ['ADMIN'] },
 ];
 
 const titles = {
-  '/dashboard': 'Executive Dashboard',
-  '/inventory': 'Inventory Control',
-  '/suppliers': 'Supplier Operations',
-  '/customers': 'Customer Sales',
-  '/transactions': 'Import / Export Desk',
-  '/reports': 'Reports & Analytics',
-  '/users': 'User Administration',
+  '/dashboard': 'Sri Lankan SME Executive Dashboard',
+  '/inventory': 'Commodity Inventory & Stock Control',
+  '/suppliers': 'Supplier & Estate Operations',
+  '/customers': 'Customer Sales & Global Invoicing',
+  '/transactions': 'Cross-Border Trade Desk & CUSDEC Documents',
+  '/reports': 'Trade Volume & Financial Analytics',
+  '/users': 'User Access & Security Administration',
 };
 
 export default function Layout({ children }) {
@@ -46,19 +48,19 @@ export default function Layout({ children }) {
   };
 
   const items = nav.filter((n) => !n.roles || n.roles.includes(user?.role));
-  const currentTitle = titles[location.pathname] || 'Business Management';
+  const currentTitle = titles[location.pathname] || 'Sri Lanka Business Management';
 
   return (
     <div className="flex min-h-screen bg-ink-50">
       <aside className="hidden w-64 shrink-0 border-r border-ink-200 bg-ink-900 text-ink-200 lg:flex lg:flex-col">
         <div className="border-b border-white/10 px-5 py-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-brand-700">
-              <FileText className="h-5 w-5" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600 text-white font-bold shadow-md">
+              <Anchor className="h-5 w-5" />
             </div>
             <div>
               <h1 className="text-base font-semibold text-white">BM for SME</h1>
-              <p className="text-xs text-ink-500">Trade operations suite</p>
+              <p className="text-xs text-emerald-400 font-medium">Sri Lanka Trade Suite</p>
             </div>
           </div>
         </div>
@@ -77,7 +79,7 @@ export default function Layout({ children }) {
                   }`
                 }
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4 w-4 text-emerald-500" />
                 {n.label}
               </NavLink>
             );
@@ -86,7 +88,12 @@ export default function Layout({ children }) {
 
         <div className="border-t border-white/10 p-4">
           <div className="rounded-lg bg-white/5 p-3">
-            <p className="text-xs font-medium uppercase tracking-wide text-ink-500">Signed in</p>
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-medium uppercase tracking-wide text-ink-400">Signed in</p>
+              <span className="inline-flex items-center rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                LKCMB
+              </span>
+            </div>
             <p className="mt-1 truncate text-sm font-semibold text-white">{user?.name}</p>
             <p className="text-xs text-ink-400">{user?.role}</p>
           </div>
@@ -97,17 +104,14 @@ export default function Layout({ children }) {
         <header className="sticky top-0 z-20 border-b border-ink-200 bg-white/95 px-4 py-3 backdrop-blur lg:px-6">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">Business Management & Import-Export</p>
+              <div className="flex items-center gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Sri Lanka Trade Operations</p>
+                <span className="text-xs text-ink-400">•</span>
+                <span className="text-xs text-ink-500">Colombo Port (LKCMB) / Hambantota (LKHRI)</span>
+              </div>
               <h2 className="truncate text-lg font-semibold text-ink-900">{currentTitle}</h2>
             </div>
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                className="hidden rounded-md p-2 text-ink-500 transition hover:bg-ink-100 hover:text-ink-900 sm:inline-flex"
-                aria-label="Settings"
-              >
-                <Settings className="h-5 w-5" />
-              </button>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -128,7 +132,7 @@ export default function Layout({ children }) {
                   end={n.end}
                   className={({ isActive }) =>
                     `inline-flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
-                      isActive ? 'bg-brand-600 text-white' : 'bg-ink-100 text-ink-700'
+                      isActive ? 'bg-emerald-600 text-white' : 'bg-ink-100 text-ink-700'
                     }`
                   }
                 >

@@ -5,6 +5,16 @@
 process.env.JWT_SECRET = 'test_secret';
 process.env.NODE_ENV = 'test';
 
+jest.mock('../src/config/prisma', () => ({
+  product: { count: jest.fn().mockResolvedValue(0), findMany: jest.fn().mockResolvedValue([]) },
+  supplier: { count: jest.fn().mockResolvedValue(0), findMany: jest.fn().mockResolvedValue([]) },
+  customer: { count: jest.fn().mockResolvedValue(0), findMany: jest.fn().mockResolvedValue([]) },
+  transaction: { count: jest.fn().mockResolvedValue(0), findMany: jest.fn().mockResolvedValue([]) },
+  invoice: { findMany: jest.fn().mockResolvedValue([]) },
+  salesOrder: { findMany: jest.fn().mockResolvedValue([]) },
+  user: { findMany: jest.fn().mockResolvedValue([]), findUnique: jest.fn().mockResolvedValue(null) },
+}));
+
 const request = require('supertest');
 const app = require('../src/app');
 const { signToken, verifyToken } = require('../src/utils/jwt');
@@ -47,6 +57,7 @@ describe('Authentication gating', () => {
       .get('/api/reports/dashboard')
       .set('Authorization', `Bearer ${token}`);
     expect(res.status).not.toBe(401);
+    expect(res.status).toBe(200);
   });
 });
 

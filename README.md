@@ -1,49 +1,51 @@
-# Business Management & Import-Export System (BMS)
+# Sri Lanka SME Business Management & Import-Export System (BM for SME)
 
-A full-stack web application for Small and Medium-sized Enterprises (SMEs) engaged in
-international trade. It unifies inventory, suppliers, customers, import/export
-transactions, automated trade-document generation, and analytics in one system.
+A specialized full-stack enterprise web application tailored for **Sri Lankan Small and Medium-sized Enterprises (SMEs)**, Ceylon commodity exporters, and international trade operators. It unifies commodity inventory control, estate supplier operations, global customer relations, cross-border trade consignments via Colombo Port (LKCMB), automated Sri Lanka Customs ASYCUDA CUSDEC declarations, and executive trade analytics.
 
-This implements the project described in *final Project Proposal.docx*.
+This implements and enhances the requirements defined in *final Project Proposal.docx*, *TECHNICAL_MANUAL.docx*, and *USER_GUIDE.docx*.
 
 ---
 
-## Tech stack
+## Sri Lanka & Commodity Focus Highlights
+
+- **Ceylon Commodity Catalog**: Pre-configured with official Sri Lanka Customs 8-digit HS codes and grading for Ceylon Black/White Tea (FBOPF, Silver Tips), Pure Ceylon Alba Cinnamon, Cardamom, Black Pepper, Virgin Coconut Oil, Coco Peat, Certified Ceylon Blue Sapphires, GOTS Ethical Apparel, and RSS-1 Crepe Rubber.
+- **Dual-Currency Operations**: Formatted for Sri Lankan Rupees (`LKR / Rs.`) across inventory valuation, domestic orders, and billing, with live USD (`$`) indicators for cross-border transactions and customs valuations.
+- **Sri Lanka Customs ASYCUDA CUSDEC**: Full compliance with Sri Lanka Customs Declaration (CUSDEC - Form A), computing statutory assessment taxes including Customs Import Duty (CID), Ports & Airports Development Levy (PAL 10%), CESS (2.5%), Social Security Contribution Levy (SSCL 2.5%), and VAT (18%).
+- **Automated Trade PDFs**: 1-click compilation of certified Commercial Invoices with Sri Lankan TIN & EDB numbers, Packing Lists, Multimodal Bills of Lading (Colombo Port LKCMB / Hambantota LKHRI / BIA Air Cargo), Certificates of Origin (Department of Commerce / Ceylon Chamber format), and CUSDEC declarations.
+
+---
+
+## Tech Stack
 
 | Layer    | Technology |
 |----------|------------|
 | Frontend | React 18, Redux Toolkit, React Router, Axios, Recharts, Tailwind CSS, Vite |
-| Backend  | Node.js, Express, JWT auth, PDFKit, express-validator |
-| Database | PostgreSQL with Prisma ORM |
+| Backend  | Node.js, Express, JWT Auth, PDFKit, express-validator |
+| Database | PostgreSQL with Prisma ORM (14 Relational Models) |
 | Testing  | Jest, Supertest |
 | DevOps   | Docker / docker-compose |
 
-Three-tier architecture: presentation (React) → application logic (Express REST API)
-→ data persistence (PostgreSQL/Prisma).
+Three-tier architecture: presentation (React) → application logic (Express REST API) → data persistence (PostgreSQL/Prisma).
 
 ---
 
-## Features
+## Core System Modules
 
-- **Auth & RBAC** — JWT login with three roles: Administrator, Manager, Staff.
-- **Inventory** — product catalog, categories, SKUs, real-time stock, low-stock alerts,
-  stock-in/out movements with full audit log.
-- **Suppliers** — directory, purchase orders with approval workflow (receiving a PO
-  auto-increments stock), performance metrics (on-time delivery, outstanding balance).
-- **Customers** — profiles with credit limits, sales orders (fulfilment auto-deducts
-  stock), invoicing with payment tracking, communication log.
-- **Import/Export** — transactions with HS codes, Incoterms, duty rates, shipment status
-  (Pending → In Transit → At Customs → Delivered), and **automated PDF generation** of
-  Commercial Invoices, Packing Lists, Bills of Lading, Certificates of Origin, and
-  Customs Declarations.
-- **Dashboard & Reports** — KPI dashboard with charts; inventory valuation, trade-by-country,
-  and customer-sales reports exportable to CSV.
+1. **Authentication & RBAC**: JWT login with three access levels:
+   - `Administrator` (Full organizational control, user administration)
+   - `Manager` (Trade approvals, PO/SO processing, analytics, PDF generation)
+   - `Staff` (Warehouse receiving, stock movements, audit logging)
+2. **Commodity Inventory Control**: Real-time stock levels, SKU classifications, threshold alerts, and stock adjustments (`STOCK_IN`, `STOCK_OUT`, `ADJUSTMENT`) with full audit history.
+3. **Supplier & Estate Management**: Directory of tea estates, spice growers, and overseas machinery suppliers. Purchase order workflow (`DRAFT` → `PENDING` → `APPROVED` → `RECEIVED` → `CANCELLED`) with automatic stock increment upon receipt and on-time delivery metrics.
+4. **Customer Sales & Global Invoicing**: Global buyer accounts in the UK, USA, UAE, and Japan, with sales order fulfillment (`QUOTATION` → `CONFIRMED` → `FULFILLED`), automatic inventory deduction and stock validation, and invoice settlement tracking.
+5. **Trade Desk & CUSDEC Documents**: Outbound exports and inbound cargo tracking with HS codes, Incoterms (FOB Colombo, CIF London, CIP Dubai), port terminals (LKCMB, LKHRI, BIA), carrier tracking, and automated PDF compilation.
+6. **Analytics & CSV Reports**: Real-time KPI dashboard with Recharts trends (Ceylon Exports vs. Imports, Bilateral Trade by Country, Stock Valuation) and downloadable CSV reports for tax audits and financial management.
 
 ---
 
-## Quick start
+## Quick Start Guide
 
-### Option A — Docker (recommended, one command)
+### Option A — Docker (Recommended)
 
 Requires Docker Desktop. From the `bms-app` folder:
 
@@ -51,114 +53,74 @@ Requires Docker Desktop. From the `bms-app` folder:
 docker compose up --build
 ```
 
-This starts PostgreSQL, runs migrations, seeds demo data, and launches the API on
-`http://localhost:4000`. Then start the frontend separately (see below), or open the API.
+This starts PostgreSQL, runs Prisma migrations, seeds the Sri Lankan demo dataset, and launches the API on `http://localhost:4000`.
 
-> The compose file runs the **backend + database**. Run the frontend with `npm run dev`
-> in the `frontend` folder (it proxies to the backend automatically).
+In a separate terminal, start the frontend:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open **http://localhost:5173** in your browser.
 
-### Option B — Manual (run each part yourself)
+---
 
-**1. Start PostgreSQL** (via Docker, or a local install). With Docker:
+### Option B — Manual Setup
 
+**1. Start PostgreSQL Database**
 ```bash
 docker compose up -d db
 ```
 
-**2. Backend**
-
+**2. Backend Server**
 ```bash
 cd backend
-cp .env.example .env          # adjust DATABASE_URL if your DB differs
-npm install                   # also runs `prisma generate`
-npx prisma migrate dev --name init   # creates the tables
-npm run seed                  # loads demo data
-npm run dev                   # API on http://localhost:4000
+cp .env.example .env          # Verify DATABASE_URL
+npm install                   # Installs dependencies & runs prisma generate
+npx prisma migrate dev --name init
+npm run seed                  # Seeds Sri Lankan commodity & trade demo data
+npm run dev                   # API starts on http://localhost:4000
 ```
 
-**3. Frontend** (in a second terminal)
-
+**3. Frontend Client**
 ```bash
 cd frontend
 npm install
-npm run dev                   # app on http://localhost:5173
+npm run dev                   # Frontend starts on http://localhost:5173
 ```
 
-Open **http://localhost:5173** and log in.
+---
+
+## Demo Role Accounts
+
+| Role | Email | Password | Scope |
+|------|-------|----------|-------|
+| **Admin** | `admin@bms.com` | `password123` | Full access, user management, all modules |
+| **Manager** | `manager@bms.com` | `password123` | Trade desk, PO/SO approvals, PDF compilation, analytics |
+| **Staff** | `staff@bms.com` | `password123` | Inventory adjustments, warehouse stock logging |
+
+*(One-click quick login buttons are also built directly into the login screen).*
 
 ---
 
-## Demo accounts
-
-| Role    | Email             | Password     |
-|---------|-------------------|--------------|
-| Admin   | admin@bms.com     | password123  |
-| Manager | manager@bms.com   | password123  |
-| Staff   | staff@bms.com     | password123  |
-
----
-
-## Tests
+## Test Suite Execution
 
 ```bash
 cd backend
 npm test
 ```
 
-The included Jest/Supertest suite verifies app wiring, JWT auth gating, RBAC, request
-validation, and utility functions (no database required).
+Verifies API health, JWT authentication gating, RBAC restrictions, request validation, and utility functions without requiring an external database.
 
 ---
 
-## Project structure
+## API Reference (Sample Endpoints)
 
-```
-bms-app/
-├─ docker-compose.yml
-├─ backend/
-│  ├─ prisma/
-│  │  ├─ schema.prisma        # 14 models: users, products, suppliers, customers,
-│  │  │                       #   transactions, documents, orders, invoices, logs…
-│  │  └─ seed.js              # demo data
-│  ├─ src/
-│  │  ├─ app.js / index.js    # Express app + server
-│  │  ├─ middleware/          # auth (JWT), rbac, validation, error handler
-│  │  ├─ controllers/         # auth, inventory, supplier, customer, transaction, report
-│  │  ├─ routes/              # REST routes per module
-│  │  └─ utils/               # jwt, pdf (PDFKit), reference codes
-│  └─ tests/
-└─ frontend/
-   └─ src/
-      ├─ app/store.js         # Redux Toolkit store
-      ├─ features/            # authSlice, uiSlice
-      ├─ api/client.js        # Axios instance w/ JWT interceptor
-      ├─ components/          # Layout + shared UI kit
-      └─ pages/               # Login, Dashboard, Inventory, Suppliers,
-                              #   Customers, Transactions, Reports, Users
-```
-
----
-
-## API overview
-
-All endpoints are under `/api`. Protected routes require `Authorization: Bearer <token>`.
-
-| Area | Endpoints (sample) |
-|------|--------------------|
-| Auth | `POST /auth/login`, `GET /auth/me`, `GET/PUT/DELETE /auth/users` |
-| Inventory | `GET/POST/PUT/DELETE /inventory/products`, `POST /inventory/products/:id/adjust`, `GET /inventory/categories`, `GET /inventory/logs` |
-| Suppliers | `GET/POST/PUT/DELETE /suppliers`, `GET/POST /suppliers/orders`, `PUT /suppliers/orders/:id/status` |
-| Customers | `GET/POST/PUT/DELETE /customers`, `POST /customers/:id/communications`, `GET/POST /customers/orders`, `GET/POST /customers/invoices`, `PUT /customers/invoices/:id/payment` |
-| Transactions | `GET/POST/PUT/DELETE /transactions`, `PUT /transactions/:id/status`, `POST /transactions/:id/documents`, `GET /transactions/documents/:docId/download` |
-| Reports | `GET /reports/dashboard`, `/trade-by-country`, `/monthly-trend`, `/inventory`, `/customer-sales` |
-
----
-
-## Notes
-
-- Out of scope (per proposal): native mobile app, direct customs-authority API
-  integration, multi-currency ledger.
-- Generated PDFs are written to `backend/uploads/` and served at `/uploads`.
-- For a production deploy (Render/Railway), set `DATABASE_URL`, `JWT_SECRET`, and
-  `CLIENT_ORIGIN` env vars, run `prisma migrate deploy`, and build the frontend with
-  `npm run build`.
+| Module | Route | Methods | Description |
+|--------|-------|---------|-------------|
+| **Auth** | `/api/auth` | `POST /login`, `GET /me`, `GET /users`, `POST /register` | JWT auth & RBAC |
+| **Inventory** | `/api/inventory` | `GET/POST /products`, `PUT /products/:id`, `POST /products/:id/adjust`, `GET /categories`, `GET /logs` | Commodity stock control |
+| **Suppliers** | `/api/suppliers` | `GET/POST /`, `GET/POST /orders`, `PUT /orders/:id/status` | Estate & supplier operations |
+| **Customers** | `/api/customers` | `GET/POST /`, `POST /:id/communications`, `GET/POST /orders`, `GET/POST /invoices`, `PUT /invoices/:id/payment` | Buyer sales & invoices |
+| **Trade Desk** | `/api/transactions` | `GET/POST /`, `PUT /:id/status`, `POST /:id/documents`, `GET /documents/:docId/download` | Cross-border trade & CUSDEC |
+| **Analytics** | `/api/reports` | `GET /dashboard`, `GET /trade-by-country`, `GET /monthly-trend`, `GET /inventory`, `GET /customer-sales` | Executive reporting |

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Boxes, FileCheck2, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { Anchor, ArrowRight, Boxes, FileCheck2, LockKeyhole, ShieldCheck, UserCheck } from 'lucide-react';
 import { login } from '../features/authSlice';
 import { Button, Input } from '../components/ui';
 
@@ -18,66 +18,76 @@ export default function Login() {
     dispatch(login(form));
   };
 
+  const quickFill = (email) => {
+    setForm({ email, password: 'password123' });
+    dispatch(login({ email, password: 'password123' }));
+  };
+
   return (
     <div className="min-h-screen bg-ink-50">
       <div className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
-        <section className="relative hidden overflow-hidden bg-ink-900 px-12 py-10 text-white lg:flex lg:flex-col lg:justify-between">
+        <section className="relative hidden overflow-hidden bg-slate-950 px-12 py-10 text-white lg:flex lg:flex-col lg:justify-between border-r border-slate-800">
           <div>
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-white text-brand-700">
-                <FileCheck2 className="h-6 w-6" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-600 text-white font-bold shadow-md">
+                <Anchor className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-lg font-semibold">BM for SME</p>
-                <p className="text-sm text-ink-400">Business Management & Import-Export</p>
+                <p className="text-lg font-bold text-white">BM for SME</p>
+                <p className="text-xs text-emerald-400 font-medium">Sri Lanka Trade & Operations Suite</p>
               </div>
             </div>
 
-            <div className="mt-24 max-w-xl">
-              <p className="text-sm font-semibold uppercase tracking-wide text-cyan-300">Operations Console</p>
-              <h1 className="mt-4 text-4xl font-semibold tracking-tight">Control stock, trade documents, and customer orders from one secure workspace.</h1>
-              <p className="mt-5 text-base leading-7 text-ink-300">
-                A browser-based business system for SME import and export teams handling inventory, partners, shipments, invoices, and reporting.
+            <div className="mt-20 max-w-xl">
+              <span className="inline-flex items-center rounded-full bg-emerald-900/50 px-3 py-1 text-xs font-semibold text-emerald-300 border border-emerald-500/30">
+                Ceylon Commodities & Trade Operations
+              </span>
+              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                Unified Business Management for Sri Lankan Export & Import Enterprises.
+              </h1>
+              <p className="mt-4 text-sm leading-relaxed text-slate-300">
+                Streamline Ceylon tea, cinnamon, spice, and coconut inventories with automated Sri Lanka Customs CUSDEC declarations, Colombo Port (LKCMB) logistics, and buyer order tracking.
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-            <LoginMetric icon={Boxes} label="Inventory" value="Live stock" />
-            <LoginMetric icon={FileCheck2} label="Documents" value="PDF ready" />
-            <LoginMetric icon={ShieldCheck} label="Security" value="RBAC" />
+            <LoginMetric icon={Boxes} label="Commodities" value="Ceylon Catalog" />
+            <LoginMetric icon={FileCheck2} label="Customs Docs" value="ASYCUDA CUSDEC" />
+            <LoginMetric icon={ShieldCheck} label="Security" value="JWT & RBAC" />
           </div>
         </section>
 
         <main className="flex items-center justify-center px-4 py-10">
           <div className="w-full max-w-md">
-            <div className="mb-8 lg:hidden">
+            <div className="mb-6 lg:hidden">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink-900 text-white">
-                  <FileCheck2 className="h-5 w-5" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600 text-white font-bold">
+                  <Anchor className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="font-semibold text-ink-900">BM for SME</p>
-                  <p className="text-sm text-ink-500">Import-export operations</p>
+                  <p className="font-bold text-ink-900">BM for SME</p>
+                  <p className="text-xs text-emerald-700">Sri Lanka Trade Suite</p>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-lg border border-ink-200 bg-white p-8 shadow-xl shadow-ink-200/60">
-              <div className="mb-7">
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+            <div className="rounded-xl border border-ink-200 bg-white p-8 shadow-xl shadow-ink-200/50">
+              <div className="mb-6">
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
                   <LockKeyhole className="h-5 w-5" />
                 </div>
-                <h1 className="text-2xl font-semibold tracking-tight text-ink-900">Sign in</h1>
-                <p className="mt-2 text-sm text-ink-500">Use your assigned company account to continue.</p>
+                <h1 className="text-2xl font-bold tracking-tight text-ink-900">Sign in to Console</h1>
+                <p className="mt-1 text-xs text-ink-500">Enter your credentials or use a one-click role profile.</p>
               </div>
 
               <form onSubmit={submit} className="space-y-4">
                 <Input
-                  label="Email"
+                  label="Work Email Address"
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  placeholder="admin@bms.com"
                   autoComplete="email"
                   required
                 />
@@ -86,14 +96,48 @@ export default function Login() {
                   type="password"
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  placeholder="••••••••"
                   autoComplete="current-password"
                   required
                 />
-                {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+                {error && <p className="rounded-md bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{error}</p>}
                 <Button type="submit" className="w-full" disabled={status === 'loading'} icon={ArrowRight}>
-                  {status === 'loading' ? 'Signing in...' : 'Sign in'}
+                  {status === 'loading' ? 'Authenticating...' : 'Sign in to Trade Hub'}
                 </Button>
               </form>
+
+              {/* Quick Demo Logins */}
+              <div className="mt-6 border-t border-ink-100 pt-5">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-500 mb-2.5">
+                  1-Click Demo Evaluation Profiles
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => quickFill('admin@bms.com')}
+                    className="rounded-lg border border-purple-200 bg-purple-50/60 p-2 text-left transition hover:bg-purple-100/70"
+                  >
+                    <p className="text-xs font-bold text-purple-900">Admin</p>
+                    <p className="text-[10px] text-purple-700">Full Access</p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => quickFill('manager@bms.com')}
+                    className="rounded-lg border border-blue-200 bg-blue-50/60 p-2 text-left transition hover:bg-blue-100/70"
+                  >
+                    <p className="text-xs font-bold text-blue-900">Manager</p>
+                    <p className="text-[10px] text-blue-700">Trade & Approvals</p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => quickFill('staff@bms.com')}
+                    className="rounded-lg border border-ink-200 bg-ink-50 p-2 text-left transition hover:bg-ink-100"
+                  >
+                    <p className="text-xs font-bold text-ink-900">Staff</p>
+                    <p className="text-[10px] text-ink-600">Stock & Logs</p>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </main>
@@ -105,8 +149,8 @@ export default function Login() {
 function LoginMetric({ icon: Icon, label, value }) {
   return (
     <div className="rounded-lg border border-white/10 bg-white/5 p-4">
-      <Icon className="h-5 w-5 text-cyan-300" />
-      <p className="mt-4 text-xs uppercase tracking-wide text-ink-500">{label}</p>
+      <Icon className="h-5 w-5 text-emerald-400" />
+      <p className="mt-4 text-xs uppercase tracking-wide text-slate-400">{label}</p>
       <p className="mt-1 text-sm font-semibold text-white">{value}</p>
     </div>
   );
