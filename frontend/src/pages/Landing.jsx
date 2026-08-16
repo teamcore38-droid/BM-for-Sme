@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -5,6 +6,7 @@ import {
   Boxes,
   Building2,
   CheckCircle2,
+  ChevronLeft,
   ChevronRight,
   FileCheck2,
   Globe2,
@@ -14,7 +16,37 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
-import heroImage from '../assets/landing-operations-hero.webp';
+
+import heroDesktop1 from '../assets/hero-desktop-1.webp';
+import heroDesktop2 from '../assets/hero-desktop-2.webp';
+import heroDesktop3 from '../assets/hero-desktop-3.webp';
+import heroMobile1 from '../assets/hero-mobile-1.webp';
+import heroMobile2 from '../assets/hero-mobile-2.webp';
+import heroMobile3 from '../assets/hero-mobile-3.webp';
+
+const heroSlides = [
+  {
+    desktop: heroDesktop1,
+    mobile: heroMobile1,
+    alt: 'Global maritime trade and container logistics terminal',
+    tagline: 'Global Trade & Cross-Border Logistics',
+    description: 'Streamline import-export declarations, international shipments, Incoterms, and customs clearance workflows in real time.',
+  },
+  {
+    desktop: heroDesktop2,
+    mobile: heroMobile2,
+    alt: 'Modern automated SME warehouse and inventory fulfillment operations',
+    tagline: 'Real-Time Inventory & Supply Chain Control',
+    description: 'Automated low-stock threshold alerts, SKU catalogs, multi-movement stock auditing, and supplier order receiving.',
+  },
+  {
+    desktop: heroDesktop3,
+    mobile: heroMobile3,
+    alt: 'Automated trade documentation and executive business analytics',
+    tagline: 'Automated Customs & Trade Documentation',
+    description: 'Instantly generate compliant Commercial Invoices, Packing Lists, Bills of Lading, Certificates of Origin, and Declarations.',
+  },
+];
 
 const modules = [
   { title: 'Inventory Control', text: 'Products, stock levels, reorder thresholds, valuation, and movement history.', icon: Boxes },
@@ -40,6 +72,20 @@ const proof = [
 ];
 
 export default function Landing() {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [isPaused]);
+
+  const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
+  const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
+
   return (
     <div className="min-h-screen bg-white text-ink-900">
       <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-ink-900/75 shadow-lg shadow-ink-950/10 backdrop-blur-xl">
@@ -78,28 +124,55 @@ export default function Landing() {
       </header>
 
       <main>
-        <section className="relative overflow-hidden bg-ink-900">
-          <img
-            src={heroImage}
-            alt="Modern import-export operations dashboard in a logistics command center"
-            className="absolute inset-0 h-full w-full object-cover opacity-85"
-          />
-          <div className="absolute inset-0 bg-ink-900/30" />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,23,42,0.96)_0%,rgba(15,23,42,0.82)_35%,rgba(15,23,42,0.28)_72%,rgba(15,23,42,0.18)_100%)]" />
+        <section
+          className="relative overflow-hidden bg-ink-900"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
+          {/* Background Carousel Slides */}
+          <div className="absolute inset-0">
+            {heroSlides.map((slide, index) => {
+              const isActive = index === currentSlide;
+              return (
+                <div
+                  key={index}
+                  className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                    isActive ? 'opacity-90 z-0' : 'opacity-0 pointer-events-none'
+                  }`}
+                >
+                  <picture>
+                    <source media="(min-width: 768px)" srcSet={slide.desktop} type="image/webp" />
+                    <img
+                      src={slide.mobile}
+                      alt={slide.alt}
+                      className="h-full w-full object-cover object-center"
+                    />
+                  </picture>
+                </div>
+              );
+            })}
+          </div>
 
-          <div className="relative z-10 mx-auto flex min-h-[76vh] max-w-7xl flex-col justify-center px-4 pb-20 pt-28 sm:px-6 lg:px-8">
-            <div className="max-w-xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-200/40 bg-white/10 px-3.5 py-2 text-xs font-semibold uppercase text-cyan-100 shadow-sm backdrop-blur-sm">
-                <Globe2 className="h-3.5 w-3.5" />
-                Business Management & Import-Export System
+          {/* Gradients and Overlays for Text Legibility */}
+          <div className="absolute inset-0 bg-ink-900/35" />
+          <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(15,23,42,0.96)_0%,rgba(15,23,42,0.85)_42%,rgba(15,23,42,0.38)_75%,rgba(15,23,42,0.20)_100%)] md:block" />
+          <div className="absolute inset-0 block bg-[linear-gradient(180deg,rgba(15,23,42,0.88)_0%,rgba(15,23,42,0.92)_65%,rgba(15,23,42,0.98)_100%)] md:hidden" />
+
+          {/* Hero Content */}
+          <div className="relative z-10 mx-auto flex min-h-[82vh] max-w-7xl flex-col justify-center px-4 pb-24 pt-28 sm:px-6 lg:px-8">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-200/40 bg-white/10 px-3.5 py-2 text-xs font-semibold uppercase text-cyan-100 shadow-sm backdrop-blur-md">
+                <Globe2 className="h-3.5 w-3.5 text-cyan-300" />
+                {heroSlides[currentSlide].tagline}
               </div>
-              <h1 className="mt-7 max-w-xl text-5xl font-semibold leading-[1.04] text-white sm:text-6xl lg:text-7xl">
+              <h1 className="mt-6 max-w-xl text-5xl font-semibold leading-[1.04] text-white sm:text-6xl lg:text-7xl">
                 BM for SME
               </h1>
-              <p className="mt-6 max-w-lg text-lg leading-8 text-ink-100">
-                A polished operations workspace for SME teams managing inventory, suppliers, customers, international shipments, trade documents, and business reporting from one browser-based system.
+              <p className="mt-5 max-w-xl text-base leading-7 text-ink-100 sm:text-lg sm:leading-8">
+                {heroSlides[currentSlide].description}
               </p>
-              <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
+
+              <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
                 <Link
                   to="/login"
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-brand-600 px-5 text-sm font-semibold text-white shadow-xl shadow-brand-950/30 transition duration-200 hover:-translate-y-0.5 hover:bg-brand-700"
@@ -115,10 +188,48 @@ export default function Landing() {
                   <ChevronRight className="h-4 w-4" />
                 </a>
               </div>
+
+              {/* Carousel Navigation & Indicators */}
+              <div className="mt-10 flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  {heroSlides.map((_, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setCurrentSlide(idx)}
+                      aria-label={`Go to slide ${idx + 1}`}
+                      className={`h-2.5 rounded-full transition-all duration-300 ${
+                        idx === currentSlide ? 'w-8 bg-cyan-400' : 'w-2.5 bg-white/40 hover:bg-white/70'
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1.5 pl-2">
+                  <button
+                    onClick={prevSlide}
+                    aria-label="Previous slide"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/25"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={nextSlide}
+                    aria-label="Next slide"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/25"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <span className="text-xs font-semibold tracking-wider text-cyan-200/80">
+                  0{currentSlide + 1} / 0{heroSlides.length}
+                </span>
+              </div>
             </div>
           </div>
 
-          <div className="relative z-20 mx-auto -mt-8 max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+          {/* Proof Cards Floating Bar */}
+          <div className="relative z-20 mx-auto -mt-10 max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
             <div className="grid overflow-hidden rounded-lg border border-ink-200 bg-white shadow-2xl shadow-ink-950/20 sm:grid-cols-2 lg:grid-cols-4">
               {proof.map((item) => (
                 <ProofCard key={item.label} {...item} />
