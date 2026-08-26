@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { Anchor, ArrowRight, Boxes, FileCheck2, LockKeyhole, ShieldCheck, UserCheck } from 'lucide-react';
+import { Anchor, ArrowRight, Boxes, Eye, EyeOff, FileCheck2, LockKeyhole, ShieldCheck, UserCheck } from 'lucide-react';
 import { login } from '../features/authSlice';
 import { Button, Input } from '../components/ui';
 
@@ -10,6 +10,7 @@ export default function Login() {
   const navigate = useNavigate();
   const { token, status, error } = useSelector((s) => s.auth);
   const [form, setForm] = useState({ email: '', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => { if (token) navigate('/dashboard'); }, [token, navigate]);
 
@@ -78,7 +79,7 @@ export default function Login() {
                   <LockKeyhole className="h-5 w-5" />
                 </div>
                 <h1 className="text-2xl font-bold tracking-tight text-ink-900">Sign in to Console</h1>
-                <p className="mt-1 text-xs text-ink-500">Enter your credentials or use a one-click role profile.</p>
+                <p className="mt-1 text-xs text-ink-500">Enter your credentials or click a demo profile below.</p>
               </div>
 
               <form onSubmit={submit} className="space-y-4">
@@ -91,26 +92,44 @@ export default function Login() {
                   autoComplete="email"
                   required
                 />
-                <Input
-                  label="Password"
-                  type="password"
-                  value={form.password}
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  placeholder="••••••••"
-                  autoComplete="current-password"
-                  required
-                />
+                <div className="block">
+                  <span className="mb-1 block text-sm font-medium text-ink-700">Password</span>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={form.password}
+                      onChange={(e) => setForm({ ...form, password: e.target.value })}
+                      placeholder="••••••••"
+                      autoComplete="current-password"
+                      required
+                      className="w-full rounded-md border border-ink-200 bg-white px-3 py-2 pr-10 text-sm text-ink-900 outline-none transition placeholder:text-ink-500 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 disabled:bg-ink-100 disabled:text-ink-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700 focus:outline-none"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
                 {error && <p className="rounded-md bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{error}</p>}
                 <Button type="submit" className="w-full" disabled={status === 'loading'} icon={ArrowRight}>
                   {status === 'loading' ? 'Authenticating...' : 'Sign in to Trade Hub'}
                 </Button>
               </form>
 
-              {/* Quick Demo Logins */}
+              {/* Quick Demo Logins & Credentials List */}
               <div className="mt-6 border-t border-ink-100 pt-5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-500 mb-2.5">
-                  1-Click Demo Evaluation Profiles
-                </p>
+                <div className="flex items-center justify-between mb-2.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-500">
+                    Available Login Profiles
+                  </p>
+                  <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                    Password: password123
+                  </span>
+                </div>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
@@ -118,7 +137,7 @@ export default function Login() {
                     className="rounded-lg border border-purple-200 bg-purple-50/60 p-2 text-left transition hover:bg-purple-100/70"
                   >
                     <p className="text-xs font-bold text-purple-900">Admin</p>
-                    <p className="text-[10px] text-purple-700">Full Access</p>
+                    <p className="text-[10px] text-purple-700 truncate font-mono">admin@bms.com</p>
                   </button>
                   <button
                     type="button"
@@ -126,7 +145,7 @@ export default function Login() {
                     className="rounded-lg border border-blue-200 bg-blue-50/60 p-2 text-left transition hover:bg-blue-100/70"
                   >
                     <p className="text-xs font-bold text-blue-900">Manager</p>
-                    <p className="text-[10px] text-blue-700">Trade & Approvals</p>
+                    <p className="text-[10px] text-blue-700 truncate font-mono">manager@bms.com</p>
                   </button>
                   <button
                     type="button"
@@ -134,7 +153,7 @@ export default function Login() {
                     className="rounded-lg border border-ink-200 bg-ink-50 p-2 text-left transition hover:bg-ink-100"
                   >
                     <p className="text-xs font-bold text-ink-900">Staff</p>
-                    <p className="text-[10px] text-ink-600">Stock & Logs</p>
+                    <p className="text-[10px] text-ink-600 truncate font-mono">staff@bms.com</p>
                   </button>
                 </div>
               </div>
